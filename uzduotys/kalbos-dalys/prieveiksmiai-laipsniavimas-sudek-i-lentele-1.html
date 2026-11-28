@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prieveiksmių laipsniai | Sudėk į lentelę</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --iau: #1D4ED8;        /* aukštesnysis laipsnis */
@@ -13,7 +16,7 @@
         }
 
         body {
-            font-family: 'OpenDyslexic', Arial, sans-serif;
+            font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
             letter-spacing: 0.05em;
             word-spacing: 0.15em;
             background: linear-gradient(135deg, #FFF9E6 0%, #FFFAEB 100%);
@@ -46,7 +49,7 @@
 
         .change-name-btn {
             background-color: #4A90E2; color: white; border: none; padding: 8px 16px;
-            border-radius: 8px; cursor: pointer; font-family: 'OpenDyslexic', Arial, sans-serif;
+            border-radius: 8px; cursor: pointer; font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
             font-size: 14px; transition: background-color 0.3s; white-space: nowrap;
         }
         .change-name-btn:hover { background-color: #0D3B66; }
@@ -56,24 +59,21 @@
             box-shadow: 0 15px 35px rgba(0,0,0,0.15); border: 3px solid #4A90E2;
         }
 
-        .header { text-align: center; margin-bottom: 20px; }
-        .header h1 { color: #0D3B66; margin: 0 0 10px 0; font-size: 2rem; }
+        .header { text-align: center; margin-bottom: 10px; }
+        .header h1 { color: #0D3B66; margin: 0; font-size: 1.8rem; }
 
         .instructions {
-            background: #E8F4F8; border-radius: 12px; padding: 18px 22px; margin: 20px 0;
+            background: #E8F4F8; border-radius: 12px; padding: 12px 20px; margin: 12px 0;
             border: 2px solid #7CB3E9; font-size: 1.15rem; line-height: 1.7; color: #1A4D7A;
         }
         .instructions strong { color: #0D3B66; }
 
         /* Priesagų paryškinimas — vizualinei atminčiai */
-        .sfx-iau     { font-weight: 800; color: var(--iau); }
-        .sfx-iausiai { font-weight: 800; color: var(--iausiai); }
+        .sfx-iau     { font-weight: 700; color: var(--iau); }
+        .sfx-iausiai { font-weight: 700; color: var(--iausiai); }
 
-        .rule-strip {
-            display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 15px 0 5px;
-        }
         .rule-chip {
-            padding: 8px 16px; border-radius: 10px; font-size: 1.15rem; background: #fff;
+            display: inline-block; padding: 6px 16px; border-radius: 10px; font-size: 1.3rem; background: #fff;
             border: 2px solid #B8D4E8;
         }
         .rule-chip.iau     { border-color: var(--iau); background: var(--iau-bg); }
@@ -81,10 +81,9 @@
 
         /* Žodžių bankas */
         .words-pool {
-            background: #E8F4F8; border-radius: 12px; padding: 18px; border: 3px solid #7CB3E9;
-            margin: 20px 0;
+            background: #E8F4F8; border-radius: 12px; padding: 14px; border: 3px solid #7CB3E9;
+            margin: 12px 0;
         }
-        .words-pool h3 { text-align: center; color: #0D3B66; margin: 0 0 15px 0; font-size: 1.3rem; }
         .words-container {
             display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; min-height: 60px;
         }
@@ -120,10 +119,7 @@
             padding: 10px; text-align: center; border: 2px solid #B8D4E8; vertical-align: middle;
             font-size: 1.3rem;
         }
-        tr.example td { background: #FFF8E1; }
-        .example-label {
-            display: block; font-size: 0.8rem; color: #8A6D1F; margin-bottom: 2px; letter-spacing: 0.08em;
-        }
+        tr.example td { background: #FAFCFE; }
 
         .drop-zone {
             min-height: 54px; background-color: #F8FBFD; border: 2px dashed #B8D4E8;
@@ -146,7 +142,7 @@
         .btn {
             background: linear-gradient(45deg, #4A90E2, #0D3B66); color: white; border: none;
             padding: 14px 30px; border-radius: 10px; font-size: 1.1rem; cursor: pointer;
-            transition: all 0.3s ease; font-family: 'OpenDyslexic', Arial, sans-serif; font-weight: bold;
+            transition: all 0.3s ease; font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif; font-weight: bold;
             box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
         }
         .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4); }
@@ -166,6 +162,67 @@
         .results .remember { font-size: 1.2rem; margin-top: 15px; line-height: 1.8; }
 
         @keyframes slideIn { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+
+
+        /* Siųsti mokytojai */
+        .email-section {
+            margin: -8px 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            font-size: 15px; color: #1A4D7A;
+        }
+        .email-section label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .email-section input[type="checkbox"] { width: 18px; height: 18px; accent-color: #4A90E2; cursor: pointer; }
+        #teacherEmailInput {
+            display: none; padding: 6px 10px; border-radius: 8px; border: 2px solid #93c5fd;
+            min-width: 240px; font-family: inherit; font-size: 15px;
+        }
+        #teacherEmailInput.invalid { border-color: #e74c3c; background: #FDF2F2; }
+        .sent-note { font-size: 1.05rem; color: #14532D; margin-top: 10px; }
+
+        /* Atraminė medžiaga */
+        .instructions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .help-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .help-btn {
+            background: #fff; color: #0D3B66; border: 2px solid #4A90E2; border-radius: 10px;
+            padding: 7px 14px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .help-btn:hover { background: #DBEAFE; }
+        .help-btn { display: inline-flex; align-items: center; gap: 8px; }
+        .info-i {
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 26px; height: 26px; border-radius: 50%; background: #4A90E2; color: #fff;
+            font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-style: normal;
+            font-size: 17px; line-height: 1;
+        }
+        .help-card h2 { display: flex; align-items: center; gap: 12px; }
+        .help-card h2 .info-i { width: 34px; height: 34px; font-size: 22px; }
+
+        .overlay {
+            display: none; position: fixed; inset: 0; background: #FFF9E6; z-index: 2000;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        .overlay.show { display: flex; }
+        .help-card {
+            background: #FFFDF5; border: 3px solid #4A90E2; border-radius: 18px; padding: 24px 28px;
+            max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative;
+            font-size: 1.2rem; line-height: 1.7; animation: slideIn 0.25s ease;
+        }
+        .help-card h2 { color: #0D3B66; margin: 0 40px 14px 0; font-size: 1.6rem; }
+        .help-card p { margin: 0 0 12px 0; }
+        .help-card .close-btn {
+            position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+            border: 2px solid #4A90E2; background: #fff; color: #0D3B66; font-size: 1.4rem; cursor: pointer;
+        }
+        .help-card .close-btn:hover { background: #DBEAFE; }
+        .q-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+        .q-chip { background: #E8F4F8; border: 2px solid #7CB3E9; border-radius: 8px; padding: 2px 12px; font-weight: 700; color: #0D3B66; }
+        .ex { background: #fff; border-left: 5px solid #7CB3E9; border-radius: 8px; padding: 8px 14px; margin-bottom: 8px; }
+        .ex b { color: #0D3B66; }
+        .ex .q { color: #6B7280; font-size: 1rem; }
+        .help-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; table-layout: fixed; }
+        .help-table th { background: #0D3B66; color: #fff; font-size: 0.95rem; padding: 8px 4px; border: 2px solid #0D3B66; line-height: 1.3; }
+        .help-table td { background: #fff; border: 2px solid #B8D4E8; padding: 8px 4px; font-size: 1.15rem; }
+        .remember-box { background: #FFF3C4; border: 2px solid #F59E0B; border-radius: 10px; padding: 10px 14px; }
 
         @media (max-width: 700px) {
             body { padding: 10px; }
@@ -189,23 +246,28 @@
             </div>
         </div>
 
+        <div class="email-section">
+            <label>
+                <input type="checkbox" id="sendToTeacherCheckbox">
+                <span>Siųsti rezultatus mokytojai (-ui)</span>
+            </label>
+            <input type="email" id="teacherEmailInput" placeholder="Mokytojo el. paštas">
+        </div>
+
         <div class="container">
             <div class="header">
                 <h1>📝 Prieveiksmių laipsniai</h1>
             </div>
 
             <div class="instructions">
-                <strong>👆 Sudėk žodžius į lentelę.</strong> Vienoje eilutėje – vieno žodžio trys laipsniai.<br>
-                Žodį gali nutempti arba paspausti jį, o tada – langelį.
-                <div class="rule-strip">
-                    <span class="rule-chip">gerai</span>
-                    <span class="rule-chip iau">ger<span class="sfx-iau">iau</span></span>
-                    <span class="rule-chip iausiai">ger<span class="sfx-iausiai">iausiai</span></span>
-                </div>
+                <span><strong>👆 Sudėk žodžius į lentelę</strong> – nutempk arba paspausk, o tada – langelį.</span>
+                <span class="help-btns">
+                    <button class="help-btn" onclick="openHelp('helpPrieveiksmis')"><span class="info-i">i</span>Prieveiksmis</button>
+                    <button class="help-btn" onclick="openHelp('helpLaipsniai')"><span class="info-i">i</span>Laipsniavimas</button>
+                </span>
             </div>
 
             <div class="words-pool">
-                <h3>🎯 Žodžiai</h3>
                 <div class="words-container" id="wordsContainer"></div>
             </div>
 
@@ -220,9 +282,9 @@
                     </thead>
                     <tbody id="tableBody">
                         <tr class="example">
-                            <td><span class="example-label">PAVYZDYS</span>gerai</td>
-                            <td><span class="example-label">PAVYZDYS</span>ger<span class="sfx-iau">iau</span></td>
-                            <td><span class="example-label">PAVYZDYS</span>ger<span class="sfx-iausiai">iausiai</span></td>
+                            <td><span class="rule-chip">gerai</span></td>
+                            <td><span class="rule-chip iau">ger<span class="sfx-iau">iau</span></span></td>
+                            <td><span class="rule-chip iausiai">ger<span class="sfx-iausiai">iausiai</span></span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -239,10 +301,46 @@
                 <h2>🎉 Užduotis baigta!</h2>
                 <div id="finalScoreContainer"></div>
                 <div id="encouragementContainer"></div>
+                <div class="sent-note" id="sentNote"></div>
                 <div class="remember">
                     Įsimink: aukštesnysis – <span class="sfx-iau">-iau</span>,
                     aukščiausiasis – <span class="sfx-iausiai">-iausiai</span>.
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atraminė medžiaga -->
+    <div class="overlay" id="helpPrieveiksmis" onclick="closeHelp(event)">
+        <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="hp1">
+            <button class="close-btn" onclick="closeHelp(event, true)" aria-label="Uždaryti">✕</button>
+            <h2 id="hp1"><span class="info-i">i</span>Kas yra prieveiksmis?</h2>
+            <p><b>Prieveiksmis</b> – žodis, kuris <b>paaiškina veiksmą</b>.</p>
+            <p>Jis <b>nekaitomas</b> – visada toks pat.</p>
+            <p>Atsako į klausimus:</p>
+            <div class="q-chips">
+                <span class="q-chip">kaip?</span><span class="q-chip">kur?</span>
+                <span class="q-chip">kada?</span><span class="q-chip">kiek?</span>
+            </div>
+            <div class="ex">Bėga <b>greitai</b>. <span class="q">– kaip?</span></div>
+            <div class="ex">Gyvena <b>toli</b>. <span class="q">– kur?</span></div>
+            <div class="ex">Atėjo <b>anksti</b>. <span class="q">– kada?</span></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="helpLaipsniai" onclick="closeHelp(event)">
+        <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="hp2">
+            <button class="close-btn" onclick="closeHelp(event, true)" aria-label="Uždaryti">✕</button>
+            <h2 id="hp2"><span class="info-i">i</span>Kas yra laipsniavimas?</h2>
+            <p><b>Laipsniavimas</b> parodo, ar ypatybės <b>daugiau</b>, ar <b>mažiau</b>.</p>
+            <table class="help-table">
+                <tr><th>Nelyginamasis</th><th>Aukštesnysis</th><th>Aukščiausiasis</th></tr>
+                <tr><td>gerai</td><td>ger<span class="sfx-iau">iau</span></td><td>ger<span class="sfx-iausiai">iausiai</span></td></tr>
+                <tr><td>tyliai</td><td>tyl<span class="sfx-iau">iau</span></td><td>tyl<span class="sfx-iausiai">iausiai</span></td></tr>
+            </table>
+            <div class="remember-box">
+                Aukštesnysis – <span class="sfx-iau">-iau</span><br>
+                Aukščiausiasis – <span class="sfx-iausiai">-iausiai</span>
             </div>
         </div>
     </div>
@@ -271,12 +369,53 @@ function changeName() {
     location.reload();
 }
 
-function sendResultToSheet(taskName, score) {
+// --- Siųsti mokytojai (-ui) ---
+const sendToTeacherCheckbox = document.getElementById('sendToTeacherCheckbox');
+const teacherEmailInput = document.getElementById('teacherEmailInput');
+
+(function restoreTeacherEmail() {
+    const saved = localStorage.getItem('teacherEmail');
+    if (saved) {
+        sendToTeacherCheckbox.checked = true;
+        teacherEmailInput.value = saved;
+        teacherEmailInput.style.display = 'block';
+    }
+})();
+
+sendToTeacherCheckbox.addEventListener('change', () => {
+    if (sendToTeacherCheckbox.checked) {
+        teacherEmailInput.style.display = 'block';
+        teacherEmailInput.focus();
+    } else {
+        teacherEmailInput.style.display = 'none';
+        teacherEmailInput.value = '';
+        teacherEmailInput.classList.remove('invalid');
+        localStorage.removeItem('teacherEmail');
+    }
+});
+teacherEmailInput.addEventListener('input', () => teacherEmailInput.classList.remove('invalid'));
+
+function getTeacherEmail() {
+    if (!sendToTeacherCheckbox.checked) return '';
+    return teacherEmailInput.value.trim();
+}
+function teacherEmailValid() {
+    const e = getTeacherEmail();
+    return !sendToTeacherCheckbox.checked || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
+function sendResultToSheet(taskName, score, detailedScore, detailedResults) {
+    const teacherEmail = getTeacherEmail();
+    if (teacherEmail) localStorage.setItem('teacherEmail', teacherEmail);
     const data = {
         name: localStorage.getItem('studentName') || 'Nežinomas',
         task: taskName,
         score: score,
-        timestamp: new Date().toLocaleString('lt-LT')
+        timestamp: new Date().toLocaleString('lt-LT'),
+        teacherEmail: teacherEmail,
+        sendToTeacher: !!teacherEmail,
+        detailedScore: detailedScore,
+        detailedResults: detailedResults
     };
     fetch('https://script.google.com/macros/s/AKfycbwOy1CBkIqVguiL__uFFbiQbxHHpHsT4AQy8paoHH8sRCGYJ4dHQR1ys1_Cgi7VG18h2Q/exec', {
         method: 'POST',
@@ -514,9 +653,17 @@ function checkAnswers() {
         setMessage(`Dar liko tuščių langelių: ${empty}. Sudėk visus žodžius.`);
         return;
     }
+    if (!teacherEmailValid()) {
+        teacherEmailInput.classList.add('invalid');
+        teacherEmailInput.focus();
+        setMessage('Patikrink mokytojo el. pašto adresą.');
+        return;
+    }
     clearSelection();
+    setMessage('');
 
     let correct = 0;
+    const report = [];
     const total = zones.length;
     const usedFamilies = new Set();
 
@@ -536,10 +683,13 @@ function checkAnswers() {
         usedFamilies.add(family);
         const entry = WORDS.find(w => w.family === family);
 
+        const line = [];
         rowZones.forEach(z => {
             const word = z.querySelector('.draggable-word');
             const col = +z.dataset.col;
-            if (word.dataset.family === family && +word.dataset.deg === col) {
+            const ok = word.dataset.family === family && +word.dataset.deg === col;
+            line.push(ok ? `${word.textContent} ✓` : `${word.textContent} ✗ (turi būti: ${formText(entry.forms[col])})`);
+            if (ok) {
                 z.classList.add('correct');
                 correct++;
             } else {
@@ -550,16 +700,17 @@ function checkAnswers() {
                 z.appendChild(hint);
             }
         });
+        report.push(`${r + 1} eil.: ${line.join(' | ')}`);
     }
 
     checked = true;
     document.getElementById('tableContainer').classList.add('locked');
     document.getElementById('checkBtn').disabled = true;
-    showResults(correct, total);
+    showResults(correct, total, report);
 }
 
 // --- Rezultatai ---
-function showResults(correct, total) {
+function showResults(correct, total, report) {
     const pct = Math.round((correct / total) * 100);
     document.getElementById('finalScoreContainer').innerHTML = `
         <div style="font-size: 3rem;">🎯</div>
@@ -575,7 +726,10 @@ function showResults(correct, total) {
         <div class="encouragement" style="background-color:${color}20; border:3px solid ${color}; color:${color};">${text}</div>`;
 
     document.getElementById('results').classList.add('show');
-    sendResultToSheet(TASK_NAME, pct);
+    const teacherEmail = getTeacherEmail();
+    sendResultToSheet(TASK_NAME, pct, `${correct}/${total}`, report.join('\n'));
+    document.getElementById('sentNote').textContent = teacherEmail
+        ? `📧 Rezultatai išsiųsti mokytojai (-ui): ${teacherEmail}` : '';
 }
 
 // --- Iš naujo ---
@@ -588,6 +742,19 @@ function resetGame() {
 
 document.addEventListener('click', e => {
     if (selectedWord && !e.target.closest('.drop-zone') && !e.target.closest('.draggable-word')) clearSelection();
+});
+
+// --- Atraminė medžiaga ---
+function openHelp(id) {
+    document.getElementById(id).classList.add('show');
+    document.querySelector('#' + id + ' .close-btn').focus();
+}
+function closeHelp(e, force) {
+    const ov = e.target.closest('.overlay');
+    if (force || e.target === ov) ov.classList.remove('show');
+}
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
 });
 
 initGame();
