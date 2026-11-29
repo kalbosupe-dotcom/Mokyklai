@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prieveiksmiai tekste | Rask ir laipsniuok (3)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --iau: #1D4ED8;        /* aukštesnysis laipsnis */
+            --iau-bg: #DBEAFE;
+            --iausiai: #7C2D9C;    /* aukščiausiasis laipsnis */
+            --iausiai-bg: #F3E3FA;
+        }
+
+        body {
+            font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+            letter-spacing: 0.08em;
+            word-spacing: 0.2em;
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFFAEB 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            color: #1A2B3C;
+        }
+
+        /* Tarpai tarp raidžių: mygtukai ir laukeliai jų nepaveldi patys */
+        button, input { letter-spacing: inherit; word-spacing: inherit; }
+        /* Paryškintos raidės atrodo tankesnės – joms dar daugiau oro */
+        strong, b, h1, h2, th, .help-btn, .q-chip, .btn,
+        .sfx-iau, .sfx-iausiai { letter-spacing: 0.1em; }
+
+        .page-wrapper { width: 100%; max-width: 1000px; margin: 0 auto; }
+
+        .header-container {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 15px; margin-bottom: 20px; flex-wrap: wrap;
+        }
+
+        .back-btn {
+            display: inline-flex; align-items: center; padding: 10px 20px;
+            background-color: #7CB3E9; color: white; text-decoration: none;
+            border-radius: 8px; font-size: 16px; transition: background-color 0.3s; white-space: nowrap;
+        }
+        .back-btn:hover { background-color: #4A90E2; }
+        .back-links { display: flex; gap: 10px; flex-wrap: wrap; }
+        .back-btn.secondary { background: #fff; color: #0D3B66; border: 2px solid #4A90E2; }
+        .back-btn.secondary:hover { background: #E3F2FD; }
+
+        .student-info {
+            background-color: #ffffff; padding: 10px 18px; border-radius: 10px;
+            border: 2px solid #4A90E2; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 10px; flex-grow: 1;
+        }
+
+        .change-name-btn {
+            background-color: #4A90E2; color: white; border: none; padding: 8px 16px;
+            border-radius: 8px; cursor: pointer; font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+            font-size: 14px; transition: background-color 0.3s; white-space: nowrap;
+        }
+        .change-name-btn:hover { background-color: #0D3B66; }
+
+        .container {
+            background: white; border-radius: 20px; padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15); border: 3px solid #4A90E2;
+        }
+
+        .header { text-align: center; margin-bottom: 10px; }
+        .header h1 { color: #0D3B66; margin: 0; font-size: 1.8rem; }
+
+        .instructions {
+            background: #E8F4F8; border-radius: 12px; padding: 12px 20px; margin: 12px 0;
+            border: 2px solid #7CB3E9; font-size: 1.15rem; line-height: 1.7; color: #1A4D7A;
+        }
+        .instructions strong { color: #0D3B66; }
+
+        /* Priesagų paryškinimas — vizualinei atminčiai */
+        .sfx-iau     { font-weight: 700; color: var(--iau); }
+        .sfx-iausiai { font-weight: 700; color: var(--iausiai); }
+
+        .rule-chip {
+            display: inline-block; padding: 6px 16px; border-radius: 10px; font-size: 1.3rem; background: #fff;
+            border: 2px solid #B8D4E8;
+        }
+        .rule-chip.iau     { border-color: var(--iau); background: var(--iau-bg); }
+        .rule-chip.iausiai { border-color: var(--iausiai); background: var(--iausiai-bg); }
+
+        /* Žodžių bankas */
+        .words-pool {
+            background: #E8F4F8; border-radius: 12px; padding: 14px; border: 3px solid #7CB3E9;
+            margin: 12px 0;
+        }
+        .words-container {
+            display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; min-height: 60px;
+        }
+        .words-container.hovered { background: #E3F2FD; border-radius: 10px; }
+
+        .draggable-word {
+            background: white; border: 3px solid #4A90E2; border-radius: 10px;
+            padding: 10px 16px; text-align: center; font-size: 1.3rem; color: #0D3B66;
+            cursor: grab; transition: transform 0.2s, box-shadow 0.2s; user-select: none;
+            -webkit-user-select: none; touch-action: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1); min-height: 44px; box-sizing: border-box;
+        }
+        .draggable-word:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .draggable-word.selected { border-color: #F59E0B; box-shadow: 0 0 0 4px #FDE68A; }
+        .draggable-word.in-zone {
+            border: none; box-shadow: none; background: transparent; padding: 4px; cursor: pointer;
+        }
+        .locked .draggable-word { cursor: default; }
+
+        /* Lentelė */
+        .table-container { border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th {
+            color: white; padding: 14px 10px; font-size: 1.1rem; text-align: center;
+            border: 2px solid #0D3B66; line-height: 1.5;
+            background: linear-gradient(135deg, #4A90E2, #0D3B66);
+        }
+        th .th-sfx {
+            display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 8px;
+            background: #fff; font-size: 1.1rem;
+        }
+        td {
+            padding: 10px; text-align: center; border: 2px solid #B8D4E8; vertical-align: middle;
+            font-size: 1.3rem;
+        }
+        tr.example td { background: #FAFCFE; }
+
+        .drop-zone {
+            min-height: 54px; background-color: #F8FBFD; border: 2px dashed #B8D4E8;
+            border-radius: 8px; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; transition: all 0.2s; padding: 6px; box-sizing: border-box;
+        }
+        .drop-zone.hovered, .drop-zone.target { background-color: #E3F2FD; border-color: #4A90E2; border-style: solid; }
+        .drop-zone.filled { background-color: #ffffff; border-style: solid; }
+        .drop-zone.correct { background-color: #d4edda; border-color: #27ae60; }
+        .drop-zone.incorrect { background-color: #f8d7da; border-color: #e74c3c; }
+        .given-cell {
+            min-height: 54px; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; background: #F1F5F9; color: #334155; font-size: 1.3rem;
+        }
+        .type-zone {
+            min-height: 54px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 2px solid #F59E0B; background: #FFFBEB; border-radius: 8px; padding: 6px; box-sizing: border-box;
+        }
+        .type-zone.col-1 { border-color: var(--iau); background: var(--iau-bg); }
+        .type-zone.col-2 { border-color: var(--iausiai); background: var(--iausiai-bg); }
+        .type-input {
+            width: 100%; box-sizing: border-box; text-align: center; font-family: inherit; font-size: 1.3rem;
+            padding: 6px 8px; border: 2px solid #94A3B8; border-radius: 8px; background: #fff; color: #0D3B66;
+        }
+        .type-input:focus { outline: none; border-color: #0D3B66; box-shadow: 0 0 0 3px #FDE68A; }
+        .type-input::placeholder { color: #94A3B8; letter-spacing: 0.08em; }
+        .type-preview { font-size: 1.3rem; padding: 4px 0; }
+        .type-zone.correct { background-color: #d4edda; border-color: #27ae60; }
+        .type-zone.incorrect { background-color: #f8d7da; border-color: #e74c3c; }
+
+        .parts { display: flex; align-items: stretch; justify-content: center; gap: 10px; margin: 6px 0 12px; flex-wrap: wrap; }
+        .part {
+            flex: 1; min-width: 220px; max-width: 380px; display: flex; flex-direction: column; align-items: center;
+            padding: 8px 14px; border-radius: 12px; border: 3px solid #D4E9F7; background: #F8FBFD; color: #8AA4BC;
+        }
+        .part-num { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.1em; }
+        .part-text { font-size: 1.05rem; text-align: center; }
+        .part.active { border-color: #4A90E2; background: #E3F2FD; color: #0D3B66; }
+        .part.done { border-color: #27ae60; background: #F0FDF4; color: #14532D; }
+        .part.done .part-num::after { content: ' ✓'; }
+        .part-arrow { align-self: center; font-size: 1.4rem; color: #7CB3E9; }
+        @media (max-width: 700px) { .part-arrow { display: none; } }
+
+        .step-label {
+            display: inline-block; font-size: 0.95rem; color: #1A4D7A; background: #E8F4F8;
+            border-radius: 8px; padding: 2px 12px; margin: 4px 0 8px;
+        }
+        .text-box {
+            background: #FFFDF5; border: 3px solid #7CB3E9; border-radius: 12px; padding: 18px 24px;
+            font-size: 1.35rem; line-height: 2.3; color: #1A2B3C;
+        }
+        .tw { cursor: pointer; border-radius: 6px; padding: 2px 1px; transition: background 0.15s; }
+        .tw:hover { background: #E3F2FD; }
+        .tw.marked { background: #FDE68A; box-shadow: 0 0 0 2px #F59E0B; }
+        .tw.ok { background: #d4edda; box-shadow: 0 0 0 2px #27ae60; }
+        .tw.wrong { background: #f8d7da; box-shadow: 0 0 0 2px #e74c3c; text-decoration: line-through; }
+        .tw.missed { box-shadow: 0 0 0 2px #F59E0B; background: #FFF3C4; }
+        .locked-text .tw { cursor: default; }
+        .locked-text .tw:hover { background: inherit; }
+        .text-counter { text-align: right; color: #1A4D7A; font-size: 1rem; margin-top: 6px; }
+        .text-feedback { margin-top: 10px; font-size: 1.1rem; line-height: 1.7; }
+        .text-feedback .fb { padding: 6px 12px; border-radius: 8px; margin-bottom: 6px; }
+        .text-feedback .fb.bad { background: #FDF2F2; border-left: 5px solid #e74c3c; }
+        .text-feedback .fb.miss { background: #FFFBEB; border-left: 5px solid #F59E0B; }
+        .text-feedback .fb.good { background: #F0FDF4; border-left: 5px solid #27ae60; }
+        .sfx-plain { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+        .hint {
+            font-size: 1.05rem; color: #14532D; margin-top: 4px; padding-top: 4px;
+            border-top: 1px dashed #e74c3c; width: 100%;
+        }
+
+        .controls {
+            text-align: center; margin: 30px 0 10px; display: flex; justify-content: center;
+            gap: 15px; flex-wrap: wrap;
+        }
+        .btn {
+            background: linear-gradient(45deg, #4A90E2, #0D3B66); color: white; border: none;
+            padding: 14px 30px; border-radius: 10px; font-size: 1.1rem; cursor: pointer;
+            transition: all 0.3s ease; font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif; font-weight: bold;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn.reset { background: linear-gradient(45deg, #FFB84D, #FF9800); }
+
+        .message { text-align: center; font-size: 1.1rem; color: #B45309; min-height: 1.6em; margin-top: 10px; }
+
+        .results {
+            background: #E8F4F8; border-radius: 15px; padding: 25px; text-align: center; display: none;
+            border: 3px solid #4A90E2; margin-top: 20px;
+        }
+        .results.show { display: block; animation: slideIn 0.4s ease; }
+        .results h2 { color: #0D3B66; font-size: 2rem; margin: 0 0 15px 0; }
+        .results .final-score { font-size: 2.5rem; color: #1A4D7A; margin: 15px 0; }
+        .results .encouragement { font-size: 1.25rem; margin: 15px 0; padding: 18px; border-radius: 10px; }
+        .results .remember { font-size: 1.2rem; margin-top: 15px; line-height: 1.8; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+
+
+        /* Siųsti mokytojai */
+        .email-section {
+            margin: -8px 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            font-size: 15px; color: #1A4D7A;
+        }
+        .email-section label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .email-section input[type="checkbox"] { width: 18px; height: 18px; accent-color: #4A90E2; cursor: pointer; }
+        #teacherEmailInput {
+            display: none; padding: 6px 10px; border-radius: 8px; border: 2px solid #93c5fd;
+            min-width: 240px; font-family: inherit; font-size: 15px;
+        }
+        #teacherEmailInput.invalid { border-color: #e74c3c; background: #FDF2F2; }
+        .sent-note { font-size: 1.05rem; color: #14532D; margin-top: 10px; }
+
+        /* Atraminė medžiaga */
+        .instructions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .help-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .help-btn {
+            background: #fff; color: #0D3B66; border: 2px solid #4A90E2; border-radius: 10px;
+            padding: 7px 14px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .help-btn:hover { background: #DBEAFE; }
+        .help-btn { display: inline-flex; align-items: center; gap: 8px; }
+        .info-i {
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 26px; height: 26px; border-radius: 50%; background: #4A90E2; color: #fff;
+            font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-style: normal;
+            font-size: 17px; line-height: 1;
+        }
+        .help-card h2 { display: flex; align-items: center; gap: 12px; }
+        .help-card h2 .info-i { width: 34px; height: 34px; font-size: 22px; }
+
+        .overlay {
+            display: none; position: fixed; inset: 0; background: #FFF9E6; z-index: 2000;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        .overlay.show { display: flex; }
+        .help-card {
+            background: #FFFDF5; border: 3px solid #4A90E2; border-radius: 18px; padding: 24px 28px;
+            max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative;
+            font-size: 1.2rem; line-height: 1.7; animation: slideIn 0.25s ease;
+        }
+        .help-card h2 { color: #0D3B66; margin: 0 40px 14px 0; font-size: 1.6rem; }
+        .help-card p { margin: 0 0 12px 0; }
+        .help-card .close-btn {
+            position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+            border: 2px solid #4A90E2; background: #fff; color: #0D3B66; font-size: 1.4rem; cursor: pointer;
+        }
+        .help-card .close-btn:hover { background: #DBEAFE; }
+        .q-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+        .q-chip { background: #E8F4F8; border: 2px solid #7CB3E9; border-radius: 8px; padding: 2px 12px; font-weight: 700; color: #0D3B66; }
+        .ex { background: #fff; border-left: 5px solid #7CB3E9; border-radius: 8px; padding: 8px 14px; margin-bottom: 8px; }
+        .ex b { color: #0D3B66; }
+        .ex .q { color: #6B7280; font-size: 1rem; }
+        .help-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; table-layout: fixed; }
+        .help-table th { background: #0D3B66; color: #fff; font-size: 0.95rem; padding: 8px 4px; border: 2px solid #0D3B66; line-height: 1.3; }
+        .help-table td { background: #fff; border: 2px solid #B8D4E8; padding: 8px 4px; font-size: 1.15rem; }
+        .remember-box { background: #FFF3C4; border: 2px solid #F59E0B; border-radius: 10px; padding: 10px 14px; }
+
+        @media (max-width: 700px) {
+            body { padding: 10px; }
+            .container { padding: 16px; }
+            .header h1 { font-size: 1.5rem; }
+            th { font-size: 0.85rem; padding: 8px 4px; }
+            td { padding: 5px; font-size: 1rem; }
+            .draggable-word { font-size: 1.1rem; padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="header-container">
+            <div class="back-links">
+                <a href="../../index.html" class="back-btn">← Grįžti į pradžią</a>
+                <a href="../../index.html?dalykas=lietuvi%C5%B3&amp;klase=8" class="back-btn secondary">← Grįžti į visas 8 klasės lietuvių kalbos užduotis</a>
+            </div>
+            <div class="student-info">
+                <span style="font-size: 16px; color: #1A4D7A;">
+                    Mokinys: <strong id="studentNameDisplay"></strong>
+                </span>
+                <button class="change-name-btn" onclick="changeName()">Keisti vardą</button>
+            </div>
+        </div>
+
+        <div class="email-section">
+            <label>
+                <input type="checkbox" id="sendToTeacherCheckbox">
+                <span>Siųsti rezultatus mokytojai (-ui)</span>
+            </label>
+            <input type="email" id="teacherEmailInput" placeholder="Mokytojo el. paštas">
+        </div>
+
+        <div class="container">
+            <div class="header">
+                <h1>📝 Prieveiksmiai tekste</h1>
+            </div>
+
+            <div class="parts" aria-label="Užduotis iš 2 dalių">
+                <div class="part active" id="part1">
+                    <span class="part-num">1 dalis</span>
+                    <span class="part-text">Rask prieveiksmius tekste</span>
+                </div>
+                <div class="part-arrow">➜</div>
+                <div class="part" id="part2">
+                    <span class="part-num">2 dalis</span>
+                    <span class="part-text">Išlaipsniuok juos lentelėje</span>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <span id="instrText"></span>
+                <span class="help-btns">
+                    <button class="help-btn" onclick="openHelp('helpPrieveiksmis')"><span class="info-i">i</span>Prieveiksmis</button>
+                    <button class="help-btn" onclick="openHelp('helpLaipsniai')"><span class="info-i">i</span>Laipsniavimas</button>
+                    <button class="help-btn" onclick="openHelp('helpSkirtumas')"><span class="info-i">i</span>Prieveiksmis ar būdvardis?</button>
+                </span>
+            </div>
+
+            <div id="step1">
+                <div class="text-box" id="textBox"></div>
+                <div class="text-counter" id="textCounter"></div>
+                <div class="text-feedback" id="textFeedback"></div>
+            </div>
+
+            <div id="step2" style="display:none">
+            <div class="words-pool">
+                <div class="words-container" id="wordsContainer"></div>
+            </div>
+
+            <div class="table-container" id="tableContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nelyginamasis<br>laipsnis</th>
+                            <th>Aukštesnysis<br>laipsnis<br><span class="th-sfx sfx-iau">-iau</span></th>
+                            <th>Aukščiausiasis<br>laipsnis<br><span class="th-sfx sfx-iausiai">-iausiai</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="example">
+                            <td><span class="rule-chip">gerai</span></td>
+                            <td><span class="rule-chip iau">ger<span class="sfx-iau">iau</span></span></td>
+                            <td><span class="rule-chip iausiai">ger<span class="sfx-iausiai">iausiai</span></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+
+            <div class="message" id="message"></div>
+
+            <div class="controls">
+                <button class="btn" onclick="checkStep()" id="checkBtn">✅ Patikrinti</button>
+                <button class="btn" onclick="goToStep2()" id="nextBtn" style="display:none">➡️ Toliau – 2 dalis</button>
+                <button class="btn reset" onclick="resetGame()" id="resetBtn">🔄 Pradėti iš naujo</button>
+            </div>
+
+            <div class="results" id="results">
+                <h2>🎉 Užduotis baigta!</h2>
+                <div id="finalScoreContainer"></div>
+                <div id="encouragementContainer"></div>
+                <div class="sent-note" id="sentNote"></div>
+                <div class="remember">
+                    Įsimink: aukštesnysis – <span class="sfx-iau">-iau</span>,
+                    aukščiausiasis – <span class="sfx-iausiai">-iausiai</span>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atraminė medžiaga -->
+    <div class="overlay" id="helpPrieveiksmis" onclick="closeHelp(event)">
+        <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="hp1">
+            <button class="close-btn" onclick="closeHelp(event, true)" aria-label="Uždaryti">✕</button>
+            <h2 id="hp1"><span class="info-i">i</span>Kas yra prieveiksmis?</h2>
+            <p><b>Prieveiksmis</b> – žodis, kuris <b>paaiškina veiksmą</b>.</p>
+            <p>Jis <b>nekaitomas</b> – visada toks pat.</p>
+            <p>Atsako į klausimus:</p>
+            <div class="q-chips">
+                <span class="q-chip">kaip?</span><span class="q-chip">kur?</span>
+                <span class="q-chip">kada?</span><span class="q-chip">kiek?</span>
+            </div>
+            <div class="ex">Bėga <b>greitai</b>. <span class="q">– kaip?</span></div>
+            <div class="ex">Gyvena <b>toli</b>. <span class="q">– kur?</span></div>
+            <div class="ex">Atėjo <b>anksti</b>. <span class="q">– kada?</span></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="helpLaipsniai" onclick="closeHelp(event)">
+        <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="hp2">
+            <button class="close-btn" onclick="closeHelp(event, true)" aria-label="Uždaryti">✕</button>
+            <h2 id="hp2"><span class="info-i">i</span>Kas yra laipsniavimas?</h2>
+            <p><b>Laipsniavimas</b> parodo, ar ypatybės <b>daugiau</b>, ar <b>mažiau</b>.</p>
+            <table class="help-table">
+                <tr><th>Nelyginamasis</th><th>Aukštesnysis</th><th>Aukščiausiasis</th></tr>
+                <tr><td>gerai</td><td>ger<span class="sfx-iau">iau</span></td><td>ger<span class="sfx-iausiai">iausiai</span></td></tr>
+                <tr><td>tyliai</td><td>tyl<span class="sfx-iau">iau</span></td><td>tyl<span class="sfx-iausiai">iausiai</span></td></tr>
+            </table>
+            <div class="remember-box">
+                Aukštesnysis – <span class="sfx-iau">-iau</span><br>
+                Aukščiausiasis – <span class="sfx-iausiai">-iausiai</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="helpSkirtumas" onclick="closeHelp(event)">
+        <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="hp3">
+            <button class="close-btn" onclick="closeHelp(event, true)" aria-label="Uždaryti">✕</button>
+            <h2 id="hp3"><span class="info-i">i</span>Prieveiksmis ar būdvardis?</h2>
+            <p><b>Prieveiksmis</b> paaiškina <b>veiksmą</b>. Klausk: <span class="q-chip">kaip?</span></p>
+            <div class="ex">Lijo <b>smark<span class="sfx-plain">iai</span></b>. <span class="q">– kaip lijo?</span></div>
+            <p style="margin-top:14px"><b>Būdvardis</b> (bevardė giminė) eina su žodžiu <b>buvo / yra</b>.</p>
+            <div class="ex">Buvo <b>šalt<span class="sfx-plain">a</span></b>. <span class="q">– kaip buvo?</span></div>
+            <div class="remember-box">
+                Prieveiksmis – <b>-ai, -iai</b><br>
+                Būdvardis – <b>-a, -u</b>
+            </div>
+        </div>
+    </div>
+
+<script>
+// --- Vardų valdymas ---
+function showNamePrompt() {
+    const studentName = localStorage.getItem('studentName');
+    if (!studentName) {
+        const name = prompt('Įvesk savo vardą:');
+        if (name && name.trim() !== '') {
+            localStorage.setItem('studentName', name.trim());
+            return name.trim();
+        } else {
+            alert('Prašome įvesti vardą, kad galėtumėte pradėti užduotį.');
+            return showNamePrompt();
+        }
+    }
+    return studentName;
+}
+
+function changeName() {
+    localStorage.removeItem('studentName');
+    const newName = showNamePrompt();
+    alert(`Vardas pakeistas į: ${newName}`);
+    location.reload();
+}
+
+// --- Siųsti mokytojai (-ui) ---
+const sendToTeacherCheckbox = document.getElementById('sendToTeacherCheckbox');
+const teacherEmailInput = document.getElementById('teacherEmailInput');
+
+(function restoreTeacherEmail() {
+    const saved = localStorage.getItem('teacherEmail');
+    if (saved) {
+        sendToTeacherCheckbox.checked = true;
+        teacherEmailInput.value = saved;
+        teacherEmailInput.style.display = 'block';
+    }
+})();
+
+sendToTeacherCheckbox.addEventListener('change', () => {
+    if (sendToTeacherCheckbox.checked) {
+        teacherEmailInput.style.display = 'block';
+        teacherEmailInput.focus();
+    } else {
+        teacherEmailInput.style.display = 'none';
+        teacherEmailInput.value = '';
+        teacherEmailInput.classList.remove('invalid');
+        localStorage.removeItem('teacherEmail');
+    }
+});
+teacherEmailInput.addEventListener('input', () => teacherEmailInput.classList.remove('invalid'));
+
+function getTeacherEmail() {
+    if (!sendToTeacherCheckbox.checked) return '';
+    return teacherEmailInput.value.trim();
+}
+function teacherEmailValid() {
+    const e = getTeacherEmail();
+    return !sendToTeacherCheckbox.checked || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
+function sendResultToSheet(taskName, score, detailedScore, detailedResults) {
+    const teacherEmail = getTeacherEmail();
+    if (teacherEmail) localStorage.setItem('teacherEmail', teacherEmail);
+    const data = {
+        name: localStorage.getItem('studentName') || 'Nežinomas',
+        task: taskName,
+        score: score,
+        timestamp: new Date().toLocaleString('lt-LT'),
+        teacherEmail: teacherEmail,
+        sendToTeacher: !!teacherEmail,
+        detailedScore: detailedScore,
+        detailedResults: detailedResults
+    };
+    fetch('https://script.google.com/macros/s/AKfycbwOy1CBkIqVguiL__uFFbiQbxHHpHsT4AQy8paoHH8sRCGYJ4dHQR1ys1_Cgi7VG18h2Q/exec', {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(() => console.log('✅ Rezultatas išsiųstas į Google Sheets'))
+    .catch(error => console.error('❌ Klaida siunčiant rezultatą:', error));
+}
+
+document.getElementById('studentNameDisplay').textContent = showNamePrompt();
+
+// --- Turinys ---
+// stem + priesaga: priesagos -iau / -iausiai rodomos paryškintos
+const TASK_NAME = 'L0162 Prieveiksmiai tekste | Rask ir laipsniuok (3)';
+
+// 1 žingsnis: tekstas (autorinis). Tikslai – būdvardiniai prieveiksmiai.
+const TEXT = [
+    'Šeštadienio rytą lijo smarkiai.',
+    'Tomas su draugais išvažiavo dviračiais prie ežero.',
+    'Lauke buvo šlapia ir šalta.',
+    'Tomas mynė pedalus stipriai ir pirmas pasiekė mišką.',
+    'Takas miške buvo slidus.',
+    'Berniukai važiavo atsargiai.',
+    'Prie ežero vėjas pūtė žvarbiai.',
+    'Tomas tvirtai laikė vairą.',
+    'Visiems buvo smagu.'
+];
+const TARGETS = ['smarkiai', 'stipriai', 'atsargiai', 'žvarbiai', 'tvirtai'];
+// Paaiškinimai dažniausiai klaidingai pažymimiems žodžiams
+const EXPLAIN = {
+    'šlapia':  'būdvardis (bevardė giminė): <i>buvo</i> šlapia',
+    'šalta':   'būdvardis (bevardė giminė): <i>buvo</i> šalta',
+    'smagu':   'būdvardis (bevardė giminė): <i>buvo</i> smagu',
+    'slidus':  'būdvardis: <i>koks</i> takas? – slidus',
+    'pirmas':  'skaitvardis: <i>kelintas</i>? – pirmas',
+    'dviračiais': 'daiktavardis: <i>kuo</i> važiavo? – dviračiais'
+};
+
+// 2 žingsnis: rasti žodžiai lentelėje
+const WORDS = [
+    { family: 'smarkiai',  forms: ['smarkiai',  ['smark', 'iau'],  ['smark', 'iausiai']],  cells: ['given', 'drop', 'drop'] },
+    { family: 'stipriai',  forms: ['stipriai',  ['stipr', 'iau'],  ['stipr', 'iausiai']],  cells: ['given', 'drop', 'drop'] },
+    { family: 'atsargiai', forms: ['atsargiai', ['atsarg', 'iau'], ['atsarg', 'iausiai']], cells: ['given', 'drop', 'drop'] },
+    { family: 'žvarbiai',  forms: ['žvarbiai',  ['žvarb', 'iau'],  ['žvarb', 'iausiai']],  cells: ['given', 'drop', 'drop'] },
+    { family: 'tvirtai',   forms: ['tvirtai',   ['tvirč', 'iau'],  ['tvirč', 'iausiai']],  cells: ['given', 'drop', 'drop'] }
+];
+const DEGREES = ['nelyginamasis', 'aukstesnysis', 'auksciausiasis'];
+
+function formHTML(form) {
+    if (typeof form === 'string') return form;
+    const cls = form[1] === 'iau' ? 'sfx-iau' : 'sfx-iausiai';
+    return `${form[0]}<span class="${cls}">${form[1]}</span>`;
+}
+function formText(form) { return typeof form === 'string' ? form : form[0] + form[1]; }
+
+let checked = false;
+let selectedWord = null;
+let draggedElement = null;
+
+// --- Inicializacija ---
+function buildTable() {
+    const body = document.getElementById('tableBody');
+    body.querySelectorAll('tr:not(.example)').forEach(r => r.remove());
+    WORDS.forEach((w, r) => {
+        const tr = document.createElement('tr');
+        DEGREES.forEach((deg, c) => {
+            const td = document.createElement('td');
+            const kind = w.cells[c];
+            if (kind === 'given') {
+                td.innerHTML = `<div class="given-cell">${formHTML(w.forms[c])}</div>`;
+            } else if (kind === 'type') {
+                const sfx = c === 1 ? 'iau' : 'iausiai';
+                td.innerHTML = `<div class="type-zone col-${c}" data-row="${r}" data-col="${c}">
+                    <input type="text" class="type-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                           placeholder="… ${sfx}" aria-label="Įrašyk žodį">
+                </div>`;
+            } else {
+                const zone = document.createElement('div');
+                zone.className = 'drop-zone';
+                zone.dataset.row = r;
+                zone.dataset.col = c;
+                td.appendChild(zone);
+            }
+            tr.appendChild(td);
+        });
+        body.appendChild(tr);
+    });
+}
+
+function buildWords() {
+    const container = document.getElementById('wordsContainer');
+    container.innerHTML = '';
+    const all = [];
+    WORDS.forEach(w => w.forms.forEach((f, deg) => {
+        if (w.cells[deg] === 'drop') all.push({ family: w.family, deg, form: f });
+    }));
+    // Fisher–Yates
+    for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+    }
+    all.forEach((w, i) => {
+        const el = document.createElement('div');
+        el.className = 'draggable-word';
+        el.innerHTML = formHTML(w.form);
+        el.dataset.family = w.family;
+        el.dataset.deg = w.deg;
+        el.id = `word-${i}`;
+        el.draggable = true;
+        container.appendChild(el);
+    });
+}
+
+const norm = t => t.trim().toLowerCase().replace(/\s+/g, '');
+
+// --- 1 žingsnis: tekstas ---
+let step = 1;
+let textChecked = false;
+let textScore = 0;
+let textReport = [];
+
+const INSTR = {
+    1: '<strong>1 dalis.</strong> Perskaityk tekstą. Paspausk visus <strong>būdvardinius prieveiksmius</strong> (jų yra 5). Tada spausk „Patikrinti“.',
+    2: '<strong>2 dalis.</strong> Rastus prieveiksmius išlaipsniuok: sudėk žodžius į lentelę – nutempk arba paspausk, o tada – langelį.'
+};
+
+function buildText() {
+    const box = document.getElementById('textBox');
+    box.classList.remove('locked-text');
+    box.innerHTML = TEXT.map(sentence =>
+        sentence.replace(/[A-Za-zĄČĘĖĮŠŲŪŽąčęėįšųūž]+/g, w =>
+            `<span class="tw" data-w="${w.toLowerCase()}">${w}</span>`)
+    ).join(' ');
+    box.querySelectorAll('.tw').forEach(el => el.addEventListener('click', () => {
+        if (textChecked) return;
+        el.classList.toggle('marked');
+        updateCounter();
+        setMessage('');
+    }));
+    document.getElementById('textFeedback').innerHTML = '';
+    updateCounter();
+}
+
+function updateCounter() {
+    const n = document.querySelectorAll('#textBox .tw.marked').length;
+    document.getElementById('textCounter').textContent = `Pažymėta: ${n} iš ${TARGETS.length}`;
+}
+
+function checkText() {
+    const marked = [...document.querySelectorAll('#textBox .tw.marked')];
+    if (marked.length === 0) { setMessage('Pažymėk prieveiksmius tekste.'); return; }
+    if (!teacherEmailValid()) {
+        teacherEmailInput.classList.add('invalid');
+        teacherEmailInput.focus();
+        setMessage('Patikrink mokytojo el. pašto adresą.');
+        return;
+    }
+    setMessage('');
+    textChecked = true;
+    document.getElementById('textBox').classList.add('locked-text');
+
+    const found = new Set();
+    const fb = [];
+    let wrong = 0;
+    marked.forEach(el => {
+        el.classList.remove('marked');
+        const w = el.dataset.w;
+        if (TARGETS.includes(w)) { el.classList.add('ok'); found.add(w); }
+        else {
+            el.classList.add('wrong'); wrong++;
+            fb.push(`<div class="fb bad">✗ <b>${el.textContent}</b> – ${EXPLAIN[w] || 'ne būdvardinis prieveiksmis'}</div>`);
+        }
+    });
+    const missed = TARGETS.filter(t => !found.has(t));
+    document.querySelectorAll('#textBox .tw').forEach(el => {
+        if (missed.includes(el.dataset.w)) el.classList.add('missed');
+    });
+    if (missed.length) {
+        fb.push(`<div class="fb miss">Nepažymėjai: <b>${missed.join(', ')}</b> – jie pažymėti geltonai.</div>`);
+    }
+    if (!wrong && !missed.length) fb.unshift('<div class="fb good">✓ Puiku! Radai visus 5 prieveiksmius.</div>');
+    document.getElementById('textFeedback').innerHTML = fb.join('');
+
+    textScore = Math.max(0, found.size - wrong);
+    textReport = [`Tekstas: rado ${found.size}/${TARGETS.length}` +
+        (wrong ? `, klaidingai pažymėjo: ${marked.filter(m => !TARGETS.includes(m.dataset.w)).map(m => m.textContent).join(', ')}` : '') +
+        (missed.length ? `, nerado: ${missed.join(', ')}` : '') + ` → ${textScore} tšk.`];
+
+    document.getElementById('checkBtn').style.display = 'none';
+    document.getElementById('nextBtn').style.display = '';
+}
+
+function setParts(n) {
+    document.getElementById('part1').className = 'part ' + (n === 1 ? 'active' : 'done');
+    document.getElementById('part2').className = 'part ' + (n === 2 ? 'active' : '');
+}
+
+function goToStep2() {
+    step = 2;
+    setParts(2);
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = '';
+    document.getElementById('instrText').innerHTML = INSTR[2];
+    document.getElementById('nextBtn').style.display = 'none';
+    const cb = document.getElementById('checkBtn');
+    cb.style.display = ''; cb.disabled = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function checkStep() { step === 1 ? checkText() : checkAnswers(); }
+
+function initGame() {
+    checked = false;
+    selectedWord = null;
+    document.getElementById('tableContainer').classList.remove('locked');
+    buildTable();
+    buildWords();
+    addListeners();
+}
+
+// --- Padėjimas / grąžinimas ---
+function placeWord(word, zone) {
+    if (checked || !word || !zone) return;
+    const existing = zone.querySelector('.draggable-word');
+    if (existing && existing !== word) returnToPool(existing);
+    const oldZone = word.parentElement;
+    zone.appendChild(word);
+    word.classList.add('in-zone');
+    zone.classList.add('filled');
+    if (oldZone && oldZone.classList.contains('drop-zone') && oldZone !== zone) {
+        oldZone.classList.remove('filled');
+    }
+    clearSelection();
+    setMessage('');
+}
+
+function returnToPool(word) {
+    const zone = word.parentElement;
+    if (zone && zone.classList.contains('drop-zone')) zone.classList.remove('filled');
+    word.classList.remove('in-zone');
+    document.getElementById('wordsContainer').appendChild(word);
+}
+
+function clearSelection() {
+    if (selectedWord) selectedWord.classList.remove('selected');
+    selectedWord = null;
+    document.querySelectorAll('.drop-zone.target').forEach(z => z.classList.remove('target'));
+}
+
+function setMessage(t) { document.getElementById('message').textContent = t; }
+
+// --- Įvykiai ---
+function addListeners() {
+    const pool = document.getElementById('wordsContainer');
+
+    document.querySelectorAll('.draggable-word').forEach(word => {
+        // Paspaudimas: pasirinkti (banke) arba grąžinti (lentelėje)
+        word.addEventListener('click', e => {
+            e.stopPropagation();
+            if (checked) return;
+            if (word.classList.contains('in-zone')) {
+                if (selectedWord) { placeWord(selectedWord, word.parentElement); return; }
+                returnToPool(word);
+                return;
+            }
+            if (selectedWord === word) { clearSelection(); return; }
+            clearSelection();
+            selectedWord = word;
+            word.classList.add('selected');
+            document.querySelectorAll('.drop-zone').forEach(z => z.classList.add('target'));
+        });
+
+        // Pele tempiant
+        word.addEventListener('dragstart', e => {
+            if (checked) { e.preventDefault(); return; }
+            draggedElement = word;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', word.id);
+        });
+        word.addEventListener('dragend', () => { draggedElement = null; });
+
+        // Lietimu tempiant
+        word.addEventListener('touchstart', handleTouchStart, { passive: false });
+        word.addEventListener('touchmove', handleTouchMove, { passive: false });
+        word.addEventListener('touchend', handleTouchEnd, { passive: false });
+    });
+
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('click', () => { if (selectedWord) placeWord(selectedWord, zone); });
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('hovered'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('hovered'));
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('hovered');
+            placeWord(draggedElement, zone);
+        });
+    });
+
+    // Grąžinimas į banką tempiant atgal
+    pool.ondragover = e => { e.preventDefault(); pool.classList.add('hovered'); };
+    pool.ondragleave = () => pool.classList.remove('hovered');
+    pool.ondrop = e => {
+        e.preventDefault();
+        pool.classList.remove('hovered');
+        if (draggedElement && !checked) returnToPool(draggedElement);
+    };
+}
+
+// --- Touch ---
+let touchEl = null, clone = null, touchMoved = false, startX = 0, startY = 0;
+
+function handleTouchStart(e) {
+    if (checked) return;
+    touchEl = e.currentTarget;
+    const t = e.touches[0];
+    startX = t.clientX; startY = t.clientY; touchMoved = false;
+}
+
+function handleTouchMove(e) {
+    if (!touchEl) return;
+    const t = e.touches[0];
+    if (!touchMoved && Math.hypot(t.clientX - startX, t.clientY - startY) < 8) return;
+    e.preventDefault();
+    if (!touchMoved) {
+        touchMoved = true;
+        clone = touchEl.cloneNode(true);
+        Object.assign(clone.style, {
+            position: 'fixed', pointerEvents: 'none', opacity: '0.85', zIndex: '1000',
+            background: 'white', border: '3px solid #4A90E2', padding: '10px 16px'
+        });
+        document.body.appendChild(clone);
+        touchEl.style.opacity = '0.3';
+    }
+    clone.style.left = t.clientX - clone.offsetWidth / 2 + 'px';
+    clone.style.top = t.clientY - clone.offsetHeight / 2 + 'px';
+    document.querySelectorAll('.drop-zone').forEach(z => {
+        const r = z.getBoundingClientRect();
+        z.classList.toggle('hovered', t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom);
+    });
+}
+
+function handleTouchEnd(e) {
+    if (!touchEl) return;
+    if (!touchMoved) { touchEl = null; return; } // tai buvo paspaudimas – jį tvarko 'click'
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    let target = null;
+    document.querySelectorAll('.drop-zone').forEach(z => {
+        const r = z.getBoundingClientRect();
+        if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) target = z;
+        z.classList.remove('hovered');
+    });
+    const poolRect = document.getElementById('wordsContainer').getBoundingClientRect();
+    const overPool = t.clientX >= poolRect.left && t.clientX <= poolRect.right && t.clientY >= poolRect.top && t.clientY <= poolRect.bottom;
+
+    touchEl.style.opacity = '1';
+    if (target) placeWord(touchEl, target);
+    else if (overPool) returnToPool(touchEl);
+    if (clone) { clone.remove(); clone = null; }
+    touchEl = null;
+}
+
+// --- Patikrinimas ---
+function checkAnswers() {
+    if (checked) return;
+    const zones = [...document.querySelectorAll('.drop-zone')];
+    const typeZones = [...document.querySelectorAll('.type-zone')];
+    const empty = zones.filter(z => !z.querySelector('.draggable-word')).length;
+    const emptyTyped = typeZones.filter(z => !z.querySelector('.type-input').value.trim()).length;
+    if (empty > 0 || emptyTyped > 0) {
+        const parts = [];
+        if (empty) parts.push(`tuščių langelių: ${empty}`);
+        if (emptyTyped) parts.push(`neįrašytų žodžių: ${emptyTyped}`);
+        setMessage(`Dar liko ${parts.join(', ')}.`);
+        return;
+    }
+    if (!teacherEmailValid()) {
+        teacherEmailInput.classList.add('invalid');
+        teacherEmailInput.focus();
+        setMessage('Patikrink mokytojo el. pašto adresą.');
+        return;
+    }
+    clearSelection();
+    setMessage('');
+
+    let correct = 0;
+    const report = [];
+    const total = zones.length + typeZones.length;
+    // Eilutės su jau įrašytu žodžiu turi fiksuotą šeimą
+    const usedFamilies = new Set(WORDS.filter(w => w.cells.includes('given')).map(w => w.family));
+
+    WORDS.forEach((w, r) => {
+        let family;
+        const rowZones = zones.filter(z => +z.dataset.row === r);
+        if (w.cells.includes('given')) {
+            family = w.family;
+        } else {
+            // Laisva eilutė – dažniausiai pasikartojanti šeima (lygiosios: pirmojo stulpelio)
+            const counts = {};
+            rowZones.forEach(z => {
+                const f = z.querySelector('.draggable-word').dataset.family;
+                counts[f] = (counts[f] || 0) + 1;
+            });
+            family = rowZones[0].querySelector('.draggable-word').dataset.family;
+            Object.entries(counts).forEach(([f, n]) => { if (n > counts[family]) family = f; });
+            if (usedFamilies.has(family)) {
+                family = WORDS.filter(x => !x.cells.includes('given')).map(x => x.family)
+                    .find(f => !usedFamilies.has(f)) || family;
+            }
+            usedFamilies.add(family);
+        }
+        const entry = WORDS.find(x => x.family === family);
+
+        const line = [];
+        DEGREES.forEach((_, col) => {
+            const kind = w.cells[col];
+            if (kind === 'given') { line.push(`${formText(entry.forms[col])} (duota)`); return; }
+
+            let z, shown, ok;
+            if (kind === 'type') {
+                z = typeZones.find(t => +t.dataset.row === r && +t.dataset.col === col);
+                const input = z.querySelector('.type-input');
+                shown = input.value.trim();
+                ok = norm(shown) === norm(formText(entry.forms[col]));
+                // Parodome įrašytą žodį; jei teisingas – su spalvota priesaga
+                const preview = document.createElement('div');
+                preview.className = 'type-preview';
+                if (ok) preview.innerHTML = formHTML(entry.forms[col]);
+                else preview.textContent = shown;
+                input.replaceWith(preview);
+                shown = `✏️ ${shown}`;
+            } else {
+                z = rowZones.find(d => +d.dataset.col === col);
+                const word = z.querySelector('.draggable-word');
+                shown = word.textContent;
+                ok = word.dataset.family === family && +word.dataset.deg === col;
+            }
+
+            line.push(ok ? `${shown} ✓` : `${shown} ✗ (turi būti: ${formText(entry.forms[col])})`);
+            if (ok) {
+                z.classList.add('correct');
+                correct++;
+            } else {
+                z.classList.add('incorrect');
+                const hint = document.createElement('div');
+                hint.className = 'hint';
+                hint.innerHTML = '✓ ' + formHTML(entry.forms[col]);
+                z.appendChild(hint);
+            }
+        });
+        report.push(`${r + 1} eil.: ${line.join(' | ')}`);
+    });
+
+    checked = true;
+    document.getElementById('tableContainer').classList.add('locked');
+    document.getElementById('checkBtn').disabled = true;
+    document.getElementById('part2').className = 'part done';
+    showResults(correct + textScore, total + TARGETS.length, textReport.concat(report));
+}
+
+// --- Rezultatai ---
+function showResults(correct, total, report) {
+    const pct = Math.round((correct / total) * 100);
+    document.getElementById('finalScoreContainer').innerHTML = `
+        <div style="font-size: 3rem;">🎯</div>
+        <div class="final-score">${correct}/${total} (${pct}%)</div>`;
+
+    let text, color;
+    if (pct === 100)      { text = '🌟 Tobula! Radai visus prieveiksmius ir teisingai juos išlaipsniavai!'; color = '#27ae60'; }
+    else if (pct >= 80)   { text = '👍 Labai gerai! Beveik viskas teisingai!'; color = '#2ecc71'; }
+    else if (pct >= 60)   { text = '😊 Gerai! Pažiūrėk į raudonus langelius ir pabandyk dar kartą.'; color = '#3498db'; }
+    else                  { text = '💪 Pažiūrėk į paryškintas raides ir bandyk dar kartą!'; color = '#f39c12'; }
+
+    document.getElementById('encouragementContainer').innerHTML = `
+        <div class="encouragement" style="background-color:${color}20; border:3px solid ${color}; color:${color};">${text}</div>`;
+
+    document.getElementById('results').classList.add('show');
+    const teacherEmail = getTeacherEmail();
+    sendResultToSheet(TASK_NAME, pct, `${correct}/${total}`, report.join('\n'));
+    document.getElementById('sentNote').textContent = teacherEmail
+        ? `📧 Rezultatai išsiųsti mokytojai (-ui): ${teacherEmail}` : '';
+}
+
+// --- Iš naujo ---
+function resetGame() {
+    step = 1; textChecked = false; textScore = 0; textReport = [];
+    setParts(1);
+    document.getElementById('step1').style.display = '';
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('instrText').innerHTML = INSTR[1];
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('checkBtn').style.display = '';
+    buildText();
+    document.getElementById('checkBtn').disabled = false;
+    document.getElementById('results').classList.remove('show');
+    setMessage('');
+    initGame();
+}
+
+document.addEventListener('click', e => {
+    if (selectedWord && !e.target.closest('.drop-zone') && !e.target.closest('.draggable-word')) clearSelection();
+});
+
+// --- Atraminė medžiaga ---
+function openHelp(id) {
+    document.getElementById(id).classList.add('show');
+    document.querySelector('#' + id + ' .close-btn').focus();
+}
+function closeHelp(e, force) {
+    const ov = e.target.closest('.overlay');
+    if (force || e.target === ov) ov.classList.remove('show');
+}
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
+});
+
+document.getElementById('instrText').innerHTML = INSTR[1];
+buildText();
+initGame();
+</script>
+</body>
+</html>
