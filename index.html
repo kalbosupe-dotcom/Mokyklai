@@ -324,6 +324,10 @@ const UZDUOTYS = [
     url: "uzduotys/kalbos-dalys/prieveiksmiai-laipsniavimas-sudek-i-lentele-irasyk-2.html",
     dalykas: "lietuvių", klases: [8], tema: "Kalbos dalys",
     sup: ["disleksija", "disgrafija"], status: "paruosta" },
+  { id: "L0162", title: "Prieveiksmiai tekste | Rask ir laipsniuok (3)", description: "Tekste rask 5 būdvardinius prieveiksmius ir sudėk jų laipsnius į lentelę",
+    url: "uzduotys/kalbos-dalys/prieveiksmiai-laipsniavimas-tekste-3.html",
+    dalykas: "lietuvių", klases: [8], tema: "Kalbos dalys",
+    sup: ["disleksija", "disgrafija"], status: "paruosta" },
   { id: "L0201", title: "Vienarūšės sakinio dalys | Pažymėk sakinyje (1)", description: "Sakiniuose pažymėk vienarūšes sakinio dalis",
     url: "uzduotys/sakinio-dalys/vienaruses-pazymek-sakinyje-1.html",
     dalykas: "lietuvių", klases: [5], tema: "Sakinio dalys",
@@ -576,6 +580,15 @@ function atkurti() {
     const t = sessionStorage.getItem(RAKTAS);
     if (t) filtrai = Object.assign(filtrai, JSON.parse(t));
   } catch (e) {}
+  // Filtrai iš nuorodos, pvz. index.html?dalykas=lietuvių&klase=8 – turi pirmenybę
+  const q = new URLSearchParams(location.search);
+  const isNuorodos = ['dalykas', 'klase', 'tema', 'sup'].filter(k => q.has(k));
+  if (isNuorodos.length) {
+    filtrai = { dalykas: [], klase: [], tema: [], sup: [], paieska: '' };
+    isNuorodos.forEach(k => { filtrai[k] = q.get(k).split(',').map(x => x.trim()).filter(Boolean); });
+    // Išvalome adresą, kad toliau filtrus valdytų pats puslapis
+    if (!q.has('rinkinys')) history.replaceState(null, '', location.pathname);
+  }
 }
 
 /* --- ar užduotis praeina filtrus (galima praleisti vieną kategoriją) --- */
